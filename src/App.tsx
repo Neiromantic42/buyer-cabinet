@@ -28,7 +28,7 @@ function Row({ item, quoted }: { item: Item; quoted: boolean }) {
 export default function App() {
   const [status, setStatus] = useState<Status>(initial)
   const view = VIEWS[status]
-  const quoted = status !== 'received' && status !== 'cancelled'
+  const quoted = status !== 'received'
   const go = (s: Status) => { setStatus(s); history.replaceState(null, '', '#' + s) }
   const total = order.items.reduce((sum, i) => sum + (i.lineTotalKopecks ?? 0), 0)
 
@@ -56,13 +56,13 @@ export default function App() {
           <p>Оплата: <b>{view.payment}</b></p>
           {quoted ? <>
             <p className="total">{rub(total)}</p>
-            <p>{status === 'processing' || status === 'clarification'
+            <p>{status === 'cancelled' ? 'Заявка отменена. Сумма показана справочно и не подлежит оплате.' : status === 'processing' || status === 'clarification'
               ? 'За 9 из 10 позиций. Итог может измениться после подбора оставшейся.'
               : 'За 9 из 10 позиций. Позиция 10 в эту сумму не входит.'}</p>
           </> : <p>{status === 'received' ? 'Сумма появится после подбора товаров.' : 'Заявка отменена.'}</p>}
           {view.invoice && <>
-            <a className="primary" href={`${import.meta.env.BASE_URL}materials/${order.invoice.filename}`} download={order.invoice.filename}>Скачать счёт PDF</a>
-            <p className="muted">{view.invoice} № {order.invoice.number}. Учебный, не для оплаты.{status === 'paid' && ' В PDF указан исходный статус «не оплачено».'}</p>
+            <a className="primary" href={`${import.meta.env.BASE_URL}materials/${order.invoice.filename}`} download={order.invoice.filename}>Скачать учебный счёт PDF</a>
+            <p className="muted">{view.invoice} № {order.invoice.number}. Учебный документ, не предназначен для оплаты и не подтверждает реальную оплату.{status === 'paid' && ' PDF статичный: в нём сохранён исходный статус «не оплачено».'}</p>
           </>}
         </aside>
 
